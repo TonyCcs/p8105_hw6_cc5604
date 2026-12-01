@@ -1,0 +1,29 @@
+---
+title: "p8105_hw6_cc5604"
+output: github_document
+---
+
+# Problem 1
+
+## Importing and cleaning the dataset
+```{r, warning = FALSE}
+library(tidyverse)
+library(dplyr)
+
+data = read.csv("data/homicide-data.csv")
+
+cleaned_data=
+  data |>
+  janitor::clean_names() |>
+  unite("city_state", city, state, sep = ", ", remove = FALSE) |>
+  mutate(
+    category = case_when(
+      str_detect(disposition, regex("Closed", ignore_case = TRUE)) ~ 1,
+      str_detect(disposition, regex("Open", ignore_case = TRUE)) ~ 0,
+    )
+  ) |>
+  filter(!city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL")) |>
+  filter(victim_race %in% c("White", "Black")) |>
+  mutate(victim_age = as.numeric(victim_age))
+```
+
