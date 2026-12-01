@@ -8,22 +8,45 @@ output: github_document
 ## Importing and cleaning the dataset
 ```{r, warning = FALSE}
 library(tidyverse)
-library(dplyr)
 
 data = read.csv("data/homicide-data.csv")
 
-cleaned_data=
+cleaned_data =
   data |>
   janitor::clean_names() |>
   unite("city_state", city, state, sep = ", ", remove = FALSE) |>
   mutate(
-    category = case_when(
-      str_detect(disposition, regex("Closed", ignore_case = TRUE)) ~ 1,
-      str_detect(disposition, regex("Open", ignore_case = TRUE)) ~ 0,
-    )
-  ) |>
+    resolved = as.numeric(disposition == "Closed by arrest")
+    ) |>
   filter(!city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL")) |>
   filter(victim_race %in% c("White", "Black")) |>
   mutate(victim_age = as.numeric(victim_age))
+```
+
+
+## Logistic regression with resolved vs unresolved as the outcome and victim age, sex and race as predictors
+```{r}
+balti_data = 
+  cleaned_data |>
+  filter(city_state == "Baltimore, MD")
+
+fit_logistic = 
+  balti_data |> 
+  glm(resolved ~ victim_age + victim_sex + victim_race, data = _, family = binomial()) 
+```
+
+## Obtaining the estimate and confidence interval of the adjusted odds ratio for solving homicides comparing male victims to female victims keeping all other variables fixed
+```{r}
+
+fit_logistic |> 
+  broom::tidy() |> 
+  filter(term == "victim_sexMale") |> 
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  ) |>
+  select(term, OR, CI_lower, CI_upper) |> 
+  knitr::kable(digits = 3)
 ```
 
