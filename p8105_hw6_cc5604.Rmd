@@ -192,3 +192,19 @@ model |>
   knitr::kable(digits = 3)
 ```
 
+
+## Plotting model residuals against fitted values
+```{r}
+birthweight_df |>
+  modelr::add_predictions(model) |>
+  modelr::add_residuals(model) |>
+  ggplot(aes(x = pred, y = resid)) +
+  geom_point(alpha = 0.3) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Residuals vs fitted values",
+    x = "Fitted birthweight (grams)",
+    y = "Residuals"
+  )
+```
+
