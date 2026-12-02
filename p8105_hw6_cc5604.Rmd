@@ -182,3 +182,13 @@ birthweight_df |>
   knitr::kable()
 ```
 
+## Building regression model
+```{r}
+model = 
+  lm(bwt ~ bhead + blength + gaweeks + babysex + delwt, data = birthweight_df)
+
+model |>
+  broom::tidy() |>
+  knitr::kable(digits = 3)
+```
+
