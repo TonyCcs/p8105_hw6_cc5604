@@ -102,3 +102,63 @@ central_park_df =
   select(tmax, tmin, prcp)
 ```
 
+## Use 5000 bootstrap samples and, for each bootstrap sample, produce estimates of these two quantities
+```{r}
+set.seed(1)
+
+boot_estimates = 
+  central_park_df |>
+  modelr::bootstrap(n = 5000) |>
+  mutate(
+    models = map(strap, \(df) lm(tmax ~ tmin + prcp, data = df)),
+    glance_results = map(models, broom::glance),
+    tidy_results = map(models, broom::tidy)
+  ) |>
+  select(.id, glance_results, tidy_results) |>
+  unnest(glance_results) |>
+  select(.id, r_squared = r.squared, tidy_results) |>
+  unnest(tidy_results) |>
+  select(.id, r_squared, term, estimate) |>
+  pivot_wider(names_from = term, values_from = estimate) |>
+  mutate(beta_product = tmin * prcp) |>
+  select(.id, r_squared, beta_product)
+```
+
+## Plotting the distribution of r̂²
+```{r}
+boot_estimates |>
+  ggplot(aes(x = r_squared)) +
+  geom_density() +
+  labs(
+    title = "Bootstrap distribution of r-squared",
+    x = "r-squared"
+  )
+```
+
+## Plotting the distribution of β̂1β̂2
+```{r}
+boot_estimates |>
+  ggplot(aes(x = beta_product)) +
+  geom_density() +
+  labs(
+    title = "Bootstrap distribution of beta1 * beta2",
+    x = "beta1 * beta2"
+  )
+```
+
+## 95% confidence intervals
+```{r}
+boot_estimates |>
+  pivot_longer(
+    r_squared:beta_product,
+    names_to = "quantity",
+    values_to = "estimate"
+  ) |>
+  group_by(quantity) |>
+  summarize(
+    CI_lower = quantile(estimate, 0.025),
+    CI_upper = quantile(estimate, 0.975)
+  ) |>
+  knitr::kable(digits = 4)
+```
+
