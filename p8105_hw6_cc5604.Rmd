@@ -147,6 +147,7 @@ boot_estimates |>
     x = "beta1 * beta2"
   )
 ```
+
 β̂1β̂2 also follows a relatively normal distribution with a slight right tail. The curve is basically centered around -0.002, close to 0.
 
 ## 95% confidence intervals
@@ -197,6 +198,7 @@ model |>
   knitr::kable(digits = 3)
 ```
 
+I did some research online and built the model based on factors hypothesized to affect birthweight. Head circumference, length, and gestational age can basically reflect fetal size and development, and baby's sex and mother's weight at delivery are also associated with birthweight. 
 
 ## Plotting model residuals against fitted values
 ```{r}
@@ -258,4 +260,4 @@ cv_results |>
   )
 ```
 
-
+Among all three models, my model has the lowest RMSE and thus the best prediction accuracy. The interaction model demonstrate a slightly higher RMSE distribution that largely overlaps with my model. The model with main effects only has the highest RMSE, and is thus least suitable for prediction.
