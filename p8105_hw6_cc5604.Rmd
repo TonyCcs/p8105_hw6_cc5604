@@ -37,7 +37,6 @@ fit_logistic =
 
 ## Obtaining the estimate and confidence interval of the adjusted odds ratio for solving homicides comparing male victims to female victims keeping all other variables fixed
 ```{r}
-
 fit_logistic |> 
   broom::tidy() |> 
   filter(term == "victim_sexMale") |> 
@@ -73,3 +72,19 @@ city_results |>
   knitr::kable(digits = 3)
 ```
 
+## Plotting ORs and CIs for each city
+```{r, fig.height = 12, fig.width = 8}
+city_results |>
+  mutate(city_state = fct_reorder(city_state, OR)) |>
+  ggplot(aes(x = city_state, y = OR)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper)) +
+  coord_flip() +
+  labs(
+    title = "Estimated ORs and CIs for each city: male vs female victims",
+    x = "City",
+    y = "OR (95% CI)"
+  )
+```
+
+The figure shows that most cities have an OR (adjusted for victim age and race) below 1. This suggests that homicides with male victims are less likely to be solved than those with female victims. Also, all cities with OR above 1 have CIs that include 1, so no city shows significantly higher odds of solving homicides with male victims.
