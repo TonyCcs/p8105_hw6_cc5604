@@ -135,6 +135,8 @@ boot_estimates |>
   )
 ```
 
+r̂² follows a relatively normal distribution with a slight left skew. This suggests that tmin and prcp are indeed responsible for most of the variation in tmax.
+
 ## Plotting the distribution of β̂1β̂2
 ```{r}
 boot_estimates |>
@@ -145,6 +147,7 @@ boot_estimates |>
     x = "beta1 * beta2"
   )
 ```
+β̂1β̂2 also follows a relatively normal distribution with a slight right tail. The curve is basically centered around -0.002, close to 0.
 
 ## 95% confidence intervals
 ```{r}
@@ -161,6 +164,8 @@ boot_estimates |>
   ) |>
   knitr::kable(digits = 4)
 ```
+
+The 95% CI for r̂² is (0.894, 0.928), and the 95% CI for β̂1β̂2 is (-0.005, 0.001). Since the CI for β̂1β̂2 includes 0, it is not statistically significant enough to conclude that the product differs from 0.
 
 # Problem 3
 
